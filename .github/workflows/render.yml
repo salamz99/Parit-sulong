@@ -10,7 +10,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu
-      - run: pip install edge-tts pillow
+      - run: pip install gtts pillow
       - run: python render.py
       - uses: actions/upload-artifact@v4
         with:
