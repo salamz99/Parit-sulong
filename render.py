@@ -1,18 +1,12 @@
-import asyncio, os, subprocess, textwrap
-import edge_tts
+import os, subprocess, textwrap, time
+from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
-VOICE = "ms-MY-YasminNeural"
 W, H = 1080, 1920
 
 def font(size):
-    for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]:
-        if os.path.exists(p):
-            return ImageFont.truetype(p, size)
-    return ImageFont.load_default()
-
-async def tts(text, out):
-    await edge_tts.Communicate(text, VOICE).save(out)
+    p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    return ImageFont.truetype(p, size) if os.path.exists(p) else ImageFont.load_default()
 
 lines = [l.strip() for l in open("script.txt", encoding="utf-8") if l.strip()]
 os.makedirs("out", exist_ok=True)
@@ -27,7 +21,8 @@ for i, line in enumerate(lines):
     d.text((W//2, 140), "PARIT SULONG", font=font(44),
            fill=(255, 200, 80), anchor="mm")
     img.save(f"out/{i}.png")
-    asyncio.run(tts(line, f"out/{i}.mp3"))
+    gTTS(line, lang="ms").save(f"out/{i}.mp3")
+    time.sleep(1)
     subprocess.run(["ffmpeg","-y","-loop","1","-i",f"out/{i}.png",
                     "-i",f"out/{i}.mp3","-c:v","libx264","-tune","stillimage",
                     "-c:a","aac","-b:a","192k","-pix_fmt","yuv420p",
